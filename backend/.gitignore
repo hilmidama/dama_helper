@@ -1,0 +1,27 @@
+# Runtime config / local secrets
+config.json
+
+# Local SQLite database
+oncall.db
+oncall.db-*
+
+# Logs
+*.log
+
+# Build output / binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test artifacts
+*.test
+*.out
+coverage.out
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
