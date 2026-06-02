@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { JiraIssue } from '../types'
 import { adfToText } from '../utils/adf'
+import { useJiraBaseUrl, jiraTicketUrl } from '../hooks/useJiraBaseUrl'
 
 interface Props {
   ticket: JiraIssue
@@ -31,6 +32,7 @@ export function TicketCard({ ticket, selected, onClick, action }: Props) {
   const statusColor = STATUS_COLORS[fields.status.name] ?? 'bg-purple-100 text-purple-700'
   const typeEmoji = TYPE_EMOJI[fields.issuetype.name] ?? '🎫'
   const description = adfToText(fields.description).trim()
+  const ticketUrl = jiraTicketUrl(useJiraBaseUrl(), key)
 
   return (
     <div
@@ -45,7 +47,24 @@ export function TicketCard({ ticket, selected, onClick, action }: Props) {
             {/* Header: type, key, status, priority */}
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span title={fields.issuetype.name}>{typeEmoji}</span>
-              <span className="text-xs font-mono font-semibold text-gray-500 shrink-0">{key}</span>
+              {ticketUrl ? (
+                <a
+                  href={ticketUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={e => e.stopPropagation()}
+                  title={`Open ${key} in Jira (new tab)`}
+                  className="text-xs font-mono font-semibold text-blue-600 hover:text-blue-800 hover:underline shrink-0 inline-flex items-center gap-0.5"
+                >
+                  {key}
+                  <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z" />
+                    <path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z" />
+                  </svg>
+                </a>
+              ) : (
+                <span className="text-xs font-mono font-semibold text-gray-500 shrink-0">{key}</span>
+              )}
               <span className={`badge ${statusColor}`}>{fields.status.name}</span>
               {fields.priority && (
                 <img
